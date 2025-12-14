@@ -1,0 +1,23 @@
+﻿/* icons.css - Iconos usando Unicode */
+.icon {
+    font-family: 'Segoe UI Symbol', sans-serif;
+    display: inline-block;
+}
+
+.icon-flight::before { content: "✈️"; }
+.icon-passenger::before { content: "👤"; }
+.icon-reservation::before { content: "🎫"; }
+.icon-airline::before { content: "🏢"; }
+.icon-edit::before { content: "✏️"; }
+.icon-delete::before { content: "🗑️"; }
+.icon-add::before { content: "➕"; }
+.icon-view::before { content: "👁️"; }
+.icon-logout::before { content: "🚪"; }
+.icon-dashboard::before { content: "📊"; }
+.icon-search::before { content: "🔍"; }
+.icon-save::before { content: "💾"; }
+.icon-cancel::before { content: "❌"; }
+.icon-user::before { content: "👨‍✈️"; }
+.icon-admin::before { content: "👑"; }
+.icon-staff::before { content: "👔"; }
+.icon-guest::before { content: "👤"; }

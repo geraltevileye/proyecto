@@ -1,0 +1,70 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            <i class="fas fa-user"></i> {{ accion }} Pasajero
+        </h2>
+    </div>
+    
+    <form method="POST">
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Pasaporte:</label>
+                <input type="text" name="pasaporte" class="form-control" 
+                       value="{{ pasajero.pasaporte if pasajero else '' }}" 
+                       required maxlength="20">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Nombres:</label>
+                <input type="text" name="nombres" class="form-control" 
+                       value="{{ pasajero.nombres if pasajero else '' }}" required>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Apellidos:</label>
+                <input type="text" name="apellidos" class="form-control" 
+                       value="{{ pasajero.apellidos if pasajero else '' }}" required>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Fecha de Nacimiento:</label>
+                <input type="date" name="fecha_nacimiento" class="form-control" 
+                       value="{{ pasajero.fecha_nacimiento.strftime('%Y-%m-%d') if pasajero and pasajero.fecha_nacimiento else '' }}">
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label">Nacionalidad:</label>
+                <input type="text" name="nacionalidad" class="form-control" 
+                       value="{{ pasajero.nacionalidad if pasajero else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email:</label>
+                <input type="email" name="email" class="form-control" 
+                       value="{{ pasajero.email if pasajero else '' }}">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label">Teléfono:</label>
+            <input type="tel" name="telefono" class="form-control" 
+                   value="{{ pasajero.telefono if pasajero else '' }}">
+        </div>
+        
+        <div style="display: flex; gap: 10px; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success">
+                <i class="fas fa-save"></i> Guardar
+            </button>
+            <a href="{{ url_for('listar_pasajeros') }}" class="btn">
+                <i class="fas fa-times"></i> Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+{% endblock %}

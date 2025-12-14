@@ -1,0 +1,124 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>🔍 Búsqueda en el Sistema</h2>
+    
+    <form method="GET" action="{{ url_for('buscar') }}" style="margin: 2rem 0;">
+        <div style="display: flex; gap: 10px;">
+            <input type="text" name="q" value="{{ query }}" 
+                   placeholder="Buscar pasajeros, vuelos, reservas..." 
+                   style="flex-grow: 1; padding: 12px; border: 1px solid #ddd; border-radius: 4px;">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+        </div>
+        <small style="color: #666;">Puedes buscar por nombre, pasaporte, número de vuelo, código de reserva, etc.</small>
+    </form>
+    
+    {% if query %}
+    <div style="margin-top: 2rem;">
+        
+        {% if resultados.pasajeros %}
+        <h3>👤 Pasajeros ({{ resultados.pasajeros|length }})</h3>
+        <table style="margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>Pasaporte</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pasajero in resultados.pasajeros %}
+                <tr>
+                    <td>{{ pasajero.pasaporte }}</td>
+                    <td>{{ pasajero.nombres }} {{ pasajero.apellidos }}</td>
+                    <td>{{ pasajero.email or 'N/A' }}</td>
+                    <td>
+                        <a href="{{ url_for('detalle_pasajero', id=pasajero.id) }}" class="btn btn-sm">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+        
+        {% if resultados.vuelos %}
+        <h3>✈️ Vuelos ({{ resultados.vuelos|length }})</h3>
+        <table style="margin-bottom: 2rem;">
+            <thead>
+                <tr>
+                    <th>N° Vuelo</th>
+                    <th>Origen</th>
+                    <th>Destino</th>
+                    <th>Salida</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vuelo in resultados.vuelos %}
+                <tr>
+                    <td>{{ vuelo.numero_vuelo }}</td>
+                    <td>{{ vuelo.origen }}</td>
+                    <td>{{ vuelo.destino }}</td>
+                    <td>{{ vuelo.fecha_hora_salida.strftime('%d/%m %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('detalle_vuelo', id=vuelo.id) }}" class="btn btn-sm">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+        
+        {% if resultados.reservas %}
+        <h3>🎫 Reservas ({{ resultados.reservas|length }})</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reserva in resultados.reservas %}
+                <tr>
+                    <td>{{ reserva.codigo_reserva }}</td>
+                    <td>
+                        {% if reserva.estado == 'Confirmada' %}
+                            <span class="badge badge-success">Confirmada</span>
+                        {% else %}
+                            <span class="badge">{{ reserva.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ reserva.fecha_reserva.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <a href="{{ url_for('detalle_reserva', id=reserva.id) }}" class="btn btn-sm">Ver</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+        
+        {% if not resultados.pasajeros and not resultados.vuelos and not resultados.reservas %}
+        <div style="text-align: center; padding: 3rem; background: #f8f9fa; border-radius: 8px;">
+            <p style="font-size: 1.2rem;">No se encontraron resultados para "{{ query }}"</p>
+            <p>Intenta con otros términos de búsqueda.</p>
+        </div>
+        {% endif %}
+        
+    </div>
+    {% else %}
+    <div style="text-align: center; padding: 3rem;">
+        <p style="font-size: 1.2rem;">Ingresa un término de búsqueda para comenzar</p>
+        <p>Ejemplos: "Juan", "AA123", "RES001", "Miami", "Confirmada"</p>
+    </div>
+    {% endif %}
+</div>
+
+<a href="{{ url_for('dashboard') }}" class="btn" style="margin-top: 1rem;">
+    ← Volver al Panel
+</a>
+{% endblock %}

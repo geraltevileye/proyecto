@@ -1,0 +1,19 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="login-container">
+    <h2 style="text-align: center; margin-bottom: 2rem;">Sistema de Gestión de Aeropuerto</h2>
+    
+    <div style="text-align: center; margin: 2rem 0;">
+        <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 12px 24px; font-size: 1.1rem;">
+            Iniciar Sesión
+        </a>
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px;">
+        <h3 style="margin-top: 0;">Credenciales de Prueba:</h3>
+        <p><strong>Administrador:</strong> admin / password123</p>
+        <p><strong>Responsable:</strong> responsable1 / password123</p>
+        <p><strong>Consulta:</strong> consulta1 / password123</p>
+    </div>
+</div>
+{% endblock %}

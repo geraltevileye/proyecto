@@ -1,0 +1,181 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h1>Panel de Control</h1>
+<p>Bienvenido, <strong>{{ usuario.nombre_completo }}</strong></p>
+<p>Rol: 
+    {% if usuario.rol == 'admin' %}
+        <span class="badge" style="background: #e74c3c;">👑 Administrador</span>
+    {% elif usuario.rol == 'responsable' %}
+        <span class="badge" style="background: #f39c12;">👔 Responsable</span>
+    {% else %}
+        <span class="badge" style="background: #3498db;">👤 Consulta</span>
+    {% endif %}
+</p>
+
+<div class="stats-grid">
+    <div class="stat-card" style="background: linear-gradient(135deg, #3498db, #2980b9); color: white;">
+        <h3>{{ total_vuelos }}</h3>
+        <p>✈️ Vuelos</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #2ecc71, #27ae60); color: white;">
+        <h3>{{ total_pasajeros }}</h3>
+        <p>👥 Pasajeros</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #f39c12, #d35400); color: white;">
+        <h3>{{ total_reservas }}</h3>
+        <p>🎫 Reservas</p>
+    </div>
+    <div class="stat-card" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); color: white;">
+        <h3>{{ total_aerolineas }}</h3>
+        <p>🏢 Aerolíneas</p>
+    </div>
+</div>
+
+<div class="card" style="margin-top: 2rem;">
+    <h2>⚡ Acciones Rápidas</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-top: 1rem;">
+        
+        <!-- AEROLÍNEAS -->
+        <a href="{{ url_for('listar_aerolineas') }}" class="btn" style="background: #9b59b6; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">🏢</div>
+            <div>
+                <strong>Gestionar Aerolíneas</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Ver, editar, eliminar aerolíneas</p>
+            </div>
+        </a>
+        
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_aerolinea') }}" class="btn" style="background: #34495e; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">➕🏢</div>
+            <div>
+                <strong>Nueva Aerolínea</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Registrar nueva aerolínea</p>
+            </div>
+        </a>
+        {% endif %}
+        
+        <!-- VUELOS -->
+        <a href="{{ url_for('listar_vuelos') }}" class="btn" style="background: #e74c3c; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">✈️</div>
+            <div>
+                <strong>Gestionar Vuelos</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Ver, editar, eliminar vuelos</p>
+            </div>
+        </a>
+        
+        <!-- PASAJEROS -->
+        <a href="{{ url_for('listar_pasajeros') }}" class="btn" style="background: #2ecc71; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">👥</div>
+            <div>
+                <strong>Gestionar Pasajeros</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Ver detalles y reservas</p>
+            </div>
+        </a>
+        
+        <!-- RESERVAS -->
+        <a href="{{ url_for('listar_reservas') }}" class="btn" style="background: #1abc9c; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">🎫</div>
+            <div>
+                <strong>Gestionar Reservas</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Todas las reservas del sistema</p>
+            </div>
+        </a>
+        
+        <!-- CONSULTAS -->
+        <a href="{{ url_for('buscar') }}" class="btn" style="background: #3498db; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">🔍</div>
+            <div>
+                <strong>Buscar en Sistema</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Encuentra cualquier información</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('vuelos_pasajero') }}" class="btn" style="background: #f39c12; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">👤✈️</div>
+            <div>
+                <strong>Vuelos por Pasajero</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">¿En qué vuelo va cada quien?</p>
+            </div>
+        </a>
+        
+        <!-- SOLO PARA ADMIN/RESPONSABLE -->
+        {% if usuario.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_vuelo') }}" class="btn" style="background: #34495e; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">➕✈️</div>
+            <div>
+                <strong>Nuevo Vuelo</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Crear nuevo vuelo</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('agregar_pasajero') }}" class="btn" style="background: #34495e; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">➕👤</div>
+            <div>
+                <strong>Nuevo Pasajero</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Registrar nuevo pasajero</p>
+            </div>
+        </a>
+        
+        <a href="{{ url_for('agregar_reserva') }}" class="btn" style="background: #34495e; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">➕🎫</div>
+            <div>
+                <strong>Nueva Reserva</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Crear nueva reserva</p>
+            </div>
+        </a>
+        {% endif %}
+        
+        <!-- SOLO PARA ADMIN -->
+        {% if usuario.rol == 'admin' %}
+        <a href="{{ url_for('ver_logs') }}" class="btn" style="background: #7f8c8d; color: white; text-align: left;">
+            <div style="font-size: 1.5rem;">📝</div>
+            <div>
+                <strong>Registro de Actividades</strong>
+                <p style="margin: 5px 0 0 0; font-size: 0.9em;">Ver logs del sistema</p>
+            </div>
+        </a>
+        {% endif %}
+        
+    </div>
+</div>
+
+<!-- SECCIÓN DE ESTADÍSTICAS DETALLADAS -->
+<div class="card" style="margin-top: 2rem;">
+    <h3>📊 Resumen del Sistema</h3>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 1rem;">
+        <div>
+            <h4>Aerolíneas Registradas:</h4>
+            <ul style="list-style: none; padding: 0;">
+                {% for aerolinea in aerolineas_ejemplo %}
+                <li style="padding: 5px 0; border-bottom: 1px solid #eee;">
+                    <strong>{{ aerolinea.codigo }}</strong> - {{ aerolinea.nombre }}
+                    <span style="float: right; background: #3498db; color: white; padding: 2px 8px; border-radius: 10px; font-size: 0.8em;">
+                        {{ aerolinea.vuelos }} vuelos
+                    </span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div>
+            <h4>Accesos Rápidos:</h4>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+                <a href="{{ url_for('listar_aerolineas') }}" class="btn btn-sm" style="background: #9b59b6; color: white;">🏢 Aerolíneas</a>
+                <a href="{{ url_for('listar_vuelos') }}" class="btn btn-sm" style="background: #e74c3c; color: white;">✈️ Vuelos</a>
+                <a href="{{ url_for('listar_pasajeros') }}" class="btn btn-sm" style="background: #2ecc71; color: white;">👥 Pasajeros</a>
+                <a href="{{ url_for('listar_reservas') }}" class="btn btn-sm" style="background: #1abc9c; color: white;">🎫 Reservas</a>
+                <a href="{{ url_for('disponibilidad_vuelos') }}" class="btn btn-sm" style="background: #f39c12; color: white;">📊 Disponibilidad</a>
+                <a href="{{ url_for('vuelos_pasajero') }}" class="btn btn-sm" style="background: #3498db; color: white;">👤✈️ Consultas</a>
+            </div>
+            
+            <div style="margin-top: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 8px;">
+                <h5 style="margin-top: 0;">💡 Tip Rápido:</h5>
+                <p style="margin: 0; font-size: 0.9em;">
+                    Haz clic en cualquier <strong>🏢 aerolínea</strong> para ver sus vuelos,
+                    o en cualquier <strong>👤 pasajero</strong> para ver sus reservas.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

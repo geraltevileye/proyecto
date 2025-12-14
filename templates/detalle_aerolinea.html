@@ -1,0 +1,123 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>🏢 Detalles de la Aerolínea {{ aerolinea.codigo }}</h2>
+        <div>
+            <a href="{{ url_for('editar_aerolinea', id=aerolinea.id) }}" class="btn btn-warning">
+                ✏️ Editar
+            </a>
+            <a href="{{ url_for('listar_aerolineas') }}" class="btn">
+                ← Volver
+            </a>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3>Información de la Aerolínea</h3>
+            <table style="width: 100%;">
+                <tr><td><strong>Código:</strong></td><td>{{ aerolinea.codigo }}</td></tr>
+                <tr><td><strong>Nombre:</strong></td><td>{{ aerolinea.nombre }}</td></tr>
+                <tr><td><strong>País:</strong></td><td>{{ aerolinea.pais or 'N/A' }}</td></tr>
+                <tr><td><strong>Fundación:</strong></td>
+                    <td>{{ aerolinea.fecha_fundacion.strftime('%d/%m/%Y') if aerolinea.fecha_fundacion else 'N/A' }}</td></tr>
+                <tr><td><strong>Sitio Web:</strong></td>
+                    <td>
+                        {% if aerolinea.sitio_web %}
+                            <a href="{{ aerolinea.sitio_web }}" target="_blank">{{ aerolinea.sitio_web }}</a>
+                        {% else %}N/A{% endif %}
+                    </td></tr>
+            </table>
+        </div>
+        
+        <div>
+            <h3>Estadísticas</h3>
+            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px;">
+                <h4 style="margin-top: 0;">{{ vuelos|length }} Vuelos</h4>
+                <p>📊 Total de vuelos operados</p>
+                
+                {% if vuelos %}
+                {% set vuelos_programados = vuelos|selectattr('estado', 'equalto', 'Programado')|list %}
+                {% set vuelos_en_vuelo = vuelos|selectattr('estado', 'equalto', 'En Vuelo')|list %}
+                {% set vuelos_aterrizados = vuelos|selectattr('estado', 'equalto', 'Aterrizado')|list %}
+                
+                <div style="margin-top: 1rem;">
+                    <p><span class="badge badge-info">{{ vuelos_programados|length }}</span> Programados</p>
+                    <p><span class="badge badge-warning">{{ vuelos_en_vuelo|length }}</span> En Vuelo</p>
+                    <p><span class="badge badge-success">{{ vuelos_aterrizados|length }}</span> Aterrizados</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <h3>✈️ Vuelos de {{ aerolinea.nombre }}</h3>
+    {% if vuelos %}
+    <table>
+        <thead>
+            <tr>
+                <th>N° Vuelo</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Asientos</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vuelo in vuelos %}
+            <tr>
+                <td><strong>{{ vuelo.numero_vuelo }}</strong></td>
+                <td>{{ vuelo.origen }}</td>
+                <td>{{ vuelo.destino }}</td>
+                <td>{{ vuelo.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                    {% if vuelo.estado == 'Programado' %}
+                        <span class="badge badge-info">Programado</span>
+                    {% elif vuelo.estado == 'En Vuelo' %}
+                        <span class="badge badge-warning">En Vuelo</span>
+                    {% elif vuelo.estado == 'Aterrizado' %}
+                        <span class="badge badge-success">Aterrizado</span>
+                    {% else %}
+                        <span class="badge badge-danger">{{ vuelo.estado }}</span>
+                    {% endif %}
+                </td>
+                <td>{{ vuelo.asientos_disponibles }}/{{ vuelo.capacidad }}</td>
+                <td>
+                    <a href="{{ url_for('detalle_vuelo', id=vuelo.id) }}" class="btn btn-sm">
+                        👁️ Ver
+                    </a>
+                    {% if current_user.rol in ['admin', 'responsable'] %}
+                    <a href="{{ url_for('editar_vuelo', id=vuelo.id) }}" class="btn btn-warning btn-sm">
+                        ✏️
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 8px;">
+        <p>Esta aerolínea no tiene vuelos programados.</p>
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_vuelo') }}?aerolinea_id={{ aerolinea.id }}" class="btn btn-success">
+            + Crear Vuelo para esta Aerolínea
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 1rem;">
+    {% if current_user.rol == 'admin' %}
+    <a href="{{ url_for('eliminar_aerolinea', id=aerolinea.id) }}" 
+       class="btn btn-danger"
+       onclick="return confirm('¿Eliminar aerolínea {{ aerolinea.nombre }} y todos sus vuelos?')">
+        🗑️ Eliminar Aerolínea
+    </a>
+    {% endif %}
+</div>
+{% endblock %}

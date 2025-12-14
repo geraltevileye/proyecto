@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>{{ accion }} Vuelo</h2>
+    
+    <form method="POST">
+        <div style="margin-bottom: 1rem;">
+            <label>Número de Vuelo:</label>
+            <input type="text" name="numero_vuelo" class="form-control" 
+                   value="{{ vuelo.numero_vuelo if vuelo else '' }}" 
+                   required style="text-transform: uppercase;">
+            <small>Ej: AA123, UA456</small>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label>Aerolínea:</label>
+                <select name="aerolinea_id" class="form-control" required>
+                    <option value="">Seleccionar</option>
+                    {% for a in aerolineas %}
+                    <option value="{{ a.id }}" 
+                            {% if vuelo and vuelo.aerolinea_id == a.id %}selected{% endif %}>
+                        {{ a.codigo }} - {{ a.nombre }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div>
+                <label>Capacidad:</label>
+                <input type="number" name="capacidad" class="form-control" 
+                       value="{{ vuelo.capacidad if vuelo else 180 }}" min="1" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label>Origen:</label>
+                <input type="text" name="origen" class="form-control" 
+                       value="{{ vuelo.origen if vuelo else '' }}" required>
+            </div>
+            
+            <div>
+                <label>Destino:</label>
+                <input type="text" name="destino" class="form-control" 
+                       value="{{ vuelo.destino if vuelo else '' }}" required>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label>Fecha/Hora Salida:</label>
+                <input type="datetime-local" name="fecha_hora_salida" class="form-control" 
+                       value="{{ vuelo.fecha_hora_salida.strftime('%Y-%m-%dT%H:%M') if vuelo else '' }}" required>
+            </div>
+            
+            <div>
+                <label>Fecha/Hora Llegada:</label>
+                <input type="datetime-local" name="fecha_hora_llegada" class="form-control" 
+                       value="{{ vuelo.fecha_hora_llegada.strftime('%Y-%m-%dT%H:%M') if vuelo else '' }}" required>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <label>Estado:</label>
+            <select name="estado" class="form-control" required>
+                <option value="Programado" {% if vuelo and vuelo.estado == 'Programado' %}selected{% endif %}>Programado</option>
+                <option value="En Vuelo" {% if vuelo and vuelo.estado == 'En Vuelo' %}selected{% endif %}>En Vuelo</option>
+                <option value="Aterrizado" {% if vuelo and vuelo.estado == 'Aterrizado' %}selected{% endif %}>Aterrizado</option>
+                <option value="Cancelado" {% if vuelo and vuelo.estado == 'Cancelado' %}selected{% endif %}>Cancelado</option>
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+            <button type="submit" class="btn btn-success">Guardar</button>
+            <a href="{{ url_for('listar_vuelos') }}" class="btn">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

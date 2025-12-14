@@ -1,0 +1,68 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-users"></i> Gestión de Pasajeros</h2>
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_pasajero') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Pasajero
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pasaporte</th>
+                    <th>Nombre Completo</th>
+                    <th>Nacionalidad</th>
+                    <th>Email</th>
+                    <th>Reservas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pasajero in pasajeros %}
+                <tr>
+                    <td><strong>{{ pasajero.pasaporte }}</strong></td>
+                    <td>{{ pasajero.nombres }} {{ pasajero.apellidos }}</td>
+                    <td>{{ pasajero.nacionalidad or 'N/A' }}</td>
+                    <td>{{ pasajero.email or 'N/A' }}</td>
+                    <td>{{ pasajero.reservas|length }}</td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <a href="{{ url_for('detalle_pasajero', id=pasajero.id) }}" class="btn btn-sm" title="Ver detalles">
+                                👁️
+                            </a>
+                            {% if current_user.rol in ['admin', 'responsable'] %}
+                            <a href="{{ url_for('editar_pasajero', id=pasajero.id) }}" class="btn btn-warning btn-sm" title="Editar">
+                                ✏️
+                            </a>
+                            {% endif %}
+                            {% if current_user.rol == 'admin' %}
+                            <a href="{{ url_for('eliminar_pasajero', id=pasajero.id) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('¿Eliminar pasajero {{ pasajero.nombres }} {{ pasajero.apellidos }}?')"
+                               title="Eliminar">
+                                🗑️
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn">
+        <i class="fas fa-arrow-left"></i> Volver al Panel
+    </a>
+    <a href="{{ url_for('vuelos_pasajero') }}" class="btn btn-info">
+        <i class="fas fa-plane"></i> Ver Vuelos por Pasajero
+    </a>
+</div>
+{% endblock %}

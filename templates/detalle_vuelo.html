@@ -1,0 +1,133 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <h2>✈️ Detalles del Vuelo {{ vuelo.numero_vuelo }}</h2>
+        <div>
+            <a href="{{ url_for('editar_vuelo', id=vuelo.id) }}" class="btn btn-warning">
+                ✏️ Editar
+            </a>
+            <a href="{{ url_for('listar_vuelos') }}" class="btn">
+                ← Volver
+            </a>
+        </div>
+    </div>
+    
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+        <div>
+            <h3>Información del Vuelo</h3>
+            <table style="width: 100%;">
+                <tr><td><strong>Aerolínea:</strong></td>
+                    <td>{{ vuelo.aerolinea_info.nombre if vuelo.aerolinea_info else 'N/A' }}</td></tr>
+                <tr><td><strong>Ruta:</strong></td>
+                    <td>{{ vuelo.origen }} → {{ vuelo.destino }}</td></tr>
+                <tr><td><strong>Salida:</strong></td>
+                    <td>{{ vuelo.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') }}</td></tr>
+                <tr><td><strong>Llegada:</strong></td>
+                    <td>{{ vuelo.fecha_hora_llegada.strftime('%d/%m/%Y %H:%M') }}</td></tr>
+                <tr><td><strong>Duración:</strong></td>
+                    <td>{{ ((vuelo.fecha_hora_llegada - vuelo.fecha_hora_salida).seconds // 3600) }}h {{ ((vuelo.fecha_hora_llegada - vuelo.fecha_hora_salida).seconds % 3600) // 60 }}m</td></tr>
+                <tr><td><strong>Estado:</strong></td>
+                    <td>
+                        {% if vuelo.estado == 'Programado' %}
+                            <span class="badge badge-info">Programado</span>
+                        {% elif vuelo.estado == 'En Vuelo' %}
+                            <span class="badge badge-warning">En Vuelo</span>
+                        {% elif vuelo.estado == 'Aterrizado' %}
+                            <span class="badge badge-success">Aterrizado</span>
+                        {% else %}
+                            <span class="badge badge-danger">{{ vuelo.estado }}</span>
+                        {% endif %}
+                    </td></tr>
+            </table>
+        </div>
+        
+        <div>
+            <h3>Disponibilidad</h3>
+            <div style="background: #f8f9fa; padding: 1.5rem; border-radius: 8px;">
+                <div style="display: flex; justify-content: space-around; text-align: center;">
+                    <div>
+                        <h4 style="margin: 0; color: #2ecc71;">{{ vuelo.asientos_disponibles }}</h4>
+                        <p>Disponibles</p>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0; color: #e74c3c;">{{ vuelo.capacidad - vuelo.asientos_disponibles }}</h4>
+                        <p>Ocupados</p>
+                    </div>
+                    <div>
+                        <h4 style="margin: 0; color: #3498db;">{{ vuelo.capacidad }}</h4>
+                        <p>Capacidad</p>
+                    </div>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="height: 10px; background: #ecf0f1; border-radius: 5px; overflow: hidden;">
+                        <div style="height: 100%; width: {{ ((vuelo.capacidad - vuelo.asientos_disponibles) / vuelo.capacidad * 100)|round }}%; background: #2ecc71;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h3>👥 Pasajeros en este Vuelo</h3>
+    {% if reservas %}
+    <table>
+        <thead>
+            <tr>
+                <th>Pasajero</th>
+                <th>Pasaporte</th>
+                <th>Clase</th>
+                <th>Asiento</th>
+                <th>Estado Reserva</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for reserva in reservas %}
+            <tr>
+                <td>
+                    {% if reserva.pasajero_info %}
+                        {{ reserva.pasajero_info.nombres }} {{ reserva.pasajero_info.apellidos }}
+                    {% else %}N/A{% endif %}
+                </td>
+                <td>
+                    {% if reserva.pasajero_info %}
+                        {{ reserva.pasajero_info.pasaporte }}
+                    {% else %}N/A{% endif %}
+                </td>
+                <td>{{ reserva.clase }}</td>
+                <td>{{ reserva.asiento or 'Por asignar' }}</td>
+                <td>
+                    {% if reserva.estado == 'Confirmada' %}
+                        <span class="badge badge-success">Confirmada</span>
+                    {% elif reserva.estado == 'Cancelada' %}
+                        <span class="badge badge-danger">Cancelada</span>
+                    {% else %}
+                        <span class="badge badge-warning">{{ reserva.estado }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('detalle_reserva', id=reserva.id) }}" class="btn btn-sm">
+                        👁️ Ver
+                    </a>
+                    {% if current_user.rol in ['admin', 'responsable'] %}
+                    <a href="{{ url_for('editar_reserva', id=reserva.id) }}" class="btn btn-warning btn-sm">
+                        ✏️
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <div style="text-align: center; padding: 2rem; background: #f8f9fa; border-radius: 8px;">
+        <p>No hay reservas para este vuelo.</p>
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_reserva') }}?vuelo_id={{ vuelo.id }}" class="btn btn-success">
+            + Crear Reserva
+        </a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

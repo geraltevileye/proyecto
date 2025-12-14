@@ -1,0 +1,63 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-plane"></i> Vuelos por Pasajero</h2>
+        <div>
+            <a href="{{ url_for('listar_pasajeros') }}" class="btn">
+                <i class="fas fa-users"></i> Ver Pasajeros
+            </a>
+            <a href="{{ url_for('listar_vuelos') }}" class="btn">
+                <i class="fas fa-plane"></i> Ver Vuelos
+            </a>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Pasajero</th>
+                    <th>Pasaporte</th>
+                    <th>Vuelo</th>
+                    <th>Origen → Destino</th>
+                    <th>Salida</th>
+                    <th>Clase</th>
+                    <th>Asiento</th>
+                    <th>Código Reserva</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for resultado in resultados %}
+                <tr>
+                    <td><strong>{{ resultado.nombres }} {{ resultado.apellidos }}</strong></td>
+                    <td>{{ resultado.pasaporte }}</td>
+                    <td>{{ resultado.numero_vuelo }}</td>
+                    <td>{{ resultado.origen }} → {{ resultado.destino }}</td>
+                    <td>{{ resultado.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <span class="badge 
+                            {% if resultado.clase == 'Primera' %}badge-warning
+                            {% elif resultado.clase == 'Ejecutiva' %}badge-info
+                            {% else %}badge-success{% endif %}">
+                            {{ resultado.clase }}
+                        </span>
+                    </td>
+                    <td>{{ resultado.asiento or 'Por asignar' }}</td>
+                    <td><strong>{{ resultado.codigo_reserva }}</strong></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn">
+        <i class="fas fa-arrow-left"></i> Volver al Panel
+    </a>
+    <a href="{{ url_for('listar_reservas') }}" class="btn btn-info">
+        <i class="fas fa-ticket-alt"></i> Ver Todas las Reservas
+    </a>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Aeropuerto</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div>
+            <h2>✈️ Sistema Aeropuerto</h2>
+        </div>
+        
+        {% if current_user.is_authenticated %}
+        <div>
+            <span>{{ current_user.nombre_completo }}</span>
+            <span style="margin-left: 1rem; background: #34495e; padding: 4px 8px; border-radius: 4px;">
+                {{ current_user.rol }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn" style="margin-left: 1rem; background: #7f8c8d;">
+                Salir
+            </a>
+        </div>
+        {% endif %}
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+</body>
+</html>

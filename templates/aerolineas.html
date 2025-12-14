@@ -1,0 +1,108 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">🏢 Gestión de Aerolíneas</h2>
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_aerolinea') }}" class="btn btn-success">
+            ➕ Nueva Aerolínea
+        </a>
+        {% endif %}
+    </div>
+    
+    <div style="margin-bottom: 1rem; display: flex; gap: 1rem;">
+        <input type="text" id="buscarAerolinea" placeholder="Buscar aerolínea..." 
+               style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; flex-grow: 1;">
+        <button onclick="filtrarTabla()" class="btn">🔍 Buscar</button>
+    </div>
+    
+    <div class="table-container">
+        <table id="tablaAerolineas">
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>País</th>
+                    <th>Vuelos</th>
+                    <th>Sitio Web</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for aerolinea in aerolineas %}
+                <tr>
+                    <td><strong>{{ aerolinea.codigo }}</strong></td>
+                    <td>{{ aerolinea.nombre }}</td>
+                    <td>{{ aerolinea.pais or 'N/A' }}</td>
+                    <td>{{ aerolinea.vuelos|length }}</td>
+                    <td>
+                        {% if aerolinea.sitio_web %}
+                            <a href="{{ aerolinea.sitio_web }}" target="_blank" title="{{ aerolinea.sitio_web }}">
+                                🌐
+                            </a>
+                        {% else %}N/A{% endif %}
+                    </td>
+                    <td>
+                        <div style="display: flex; gap: 5px;">
+                            <a href="{{ url_for('detalle_aerolinea', id=aerolinea.id) }}" 
+                               class="btn btn-sm" title="Ver detalles">
+                                👁️
+                            </a>
+                            {% if current_user.rol in ['admin', 'responsable'] %}
+                            <a href="{{ url_for('editar_aerolinea', id=aerolinea.id) }}" 
+                               class="btn btn-warning btn-sm" title="Editar">
+                                ✏️
+                            </a>
+                            {% endif %}
+                            {% if current_user.rol == 'admin' %}
+                            <a href="{{ url_for('eliminar_aerolinea', id=aerolinea.id) }}" 
+                               class="btn btn-danger btn-sm"
+                               onclick="return confirm('¿Eliminar aerolínea {{ aerolinea.nombre }}?')"
+                               title="Eliminar">
+                                🗑️
+                            </a>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn">
+        ← Volver al Panel
+    </a>
+    <a href="{{ url_for('listar_vuelos') }}" class="btn btn-info">
+        ✈️ Ver Todos los Vuelos
+    </a>
+</div>
+
+<script>
+function filtrarTabla() {
+    const input = document.getElementById('buscarAerolinea');
+    const filter = input.value.toUpperCase();
+    const table = document.getElementById('tablaAerolineas');
+    const tr = table.getElementsByTagName('tr');
+    
+    for (let i = 1; i < tr.length; i++) {
+        const td = tr[i].getElementsByTagName('td');
+        let mostrar = false;
+        
+        for (let j = 0; j < td.length; j++) {
+            if (td[j]) {
+                const txtValue = td[j].textContent || td[j].innerText;
+                if (txtValue.toUpperCase().indexOf(filter) > -1) {
+                    mostrar = true;
+                    break;
+                }
+            }
+        }
+        
+        tr[i].style.display = mostrar ? '' : 'none';
+    }
+}
+</script>
+{% endblock %}

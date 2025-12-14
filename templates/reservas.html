@@ -1,0 +1,75 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-ticket-alt"></i> Gestión de Reservas</h2>
+        {% if current_user.rol in ['admin', 'responsable'] %}
+        <a href="{{ url_for('agregar_reserva') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nueva Reserva
+        </a>
+        {% endif %}
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Pasajero</th>
+                    <th>Vuelo</th>
+                    <th>Fecha Reserva</th>
+                    <th>Clase</th>
+                    <th>Asiento</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reserva in reservas %}
+                <tr>
+                    <td><strong>{{ reserva.codigo_reserva }}</strong></td>
+                    <td>
+                        {% if reserva.pasajero_info %}
+                            {{ reserva.pasajero_info.nombres }} {{ reserva.pasajero_info.apellidos }}
+                        {% else %}N/A{% endif %}
+                    </td>
+                    <td>
+                        {% if reserva.vuelo_info %}
+                            {{ reserva.vuelo_info.numero_vuelo }}
+                        {% else %}N/A{% endif %}
+                    </td>
+                    <td>{{ reserva.fecha_reserva.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ reserva.clase }}</td>
+                    <td>{{ reserva.asiento or 'Por asignar' }}</td>
+                    <td>
+                        {% if reserva.estado == 'Confirmada' %}
+                            <span class="badge badge-success">Confirmada</span>
+                        {% elif reserva.estado == 'Cancelada' %}
+                            <span class="badge badge-danger">Cancelada</span>
+                        {% else %}
+                            <span class="badge badge-warning">{{ reserva.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('editar_reserva', id=reserva.id) }}" class="btn btn-warning btn-sm">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        {% if current_user.rol == 'admin' %}
+                        <a href="{{ url_for('eliminar_reserva', id=reserva.id) }}" 
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Eliminar reserva {{ reserva.codigo_reserva }}?')">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{{ url_for('dashboard') }}" class="btn">
+    <i class="fas fa-arrow-left"></i> Volver al Panel
+</a>
+{% endblock %}

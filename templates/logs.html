@@ -1,0 +1,62 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-clipboard-list"></i> Registro de Actividades</h2>
+        <span style="color: #666;">Últimas 100 operaciones en el sistema</span>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha y Hora</th>
+                    <th>Usuario</th>
+                    <th>Acción</th>
+                    <th>Tabla</th>
+                    <th>ID Registro</th>
+                    <th>Detalles</th>
+                    <th>IP</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for log in logs %}
+                <tr>
+                    <td>{{ log.fecha_hora.strftime('%d/%m/%Y %H:%M:%S') }}</td>
+                    <td>
+                        {% if log.usuario %}
+                            {{ log.usuario.nombre_completo if log.usuario else 'N/A' }}
+                        {% else %}
+                            Sistema
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if log.accion == 'ALTA' %}
+                            <span class="badge badge-success">ALTA</span>
+                        {% elif log.accion == 'ACTUALIZACIÓN' %}
+                            <span class="badge badge-warning">EDITAR</span>
+                        {% elif log.accion == 'BAJA' %}
+                            <span class="badge badge-danger">ELIMINAR</span>
+                        {% elif log.accion == 'LOGIN' %}
+                            <span class="badge badge-info">LOGIN</span>
+                        {% elif log.accion == 'LOGOUT' %}
+                            <span class="badge">LOGOUT</span>
+                        {% else %}
+                            <span class="badge">{{ log.accion }}</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ log.tabla_afectada or 'N/A' }}</td>
+                    <td>{{ log.registro_id or 'N/A' }}</td>
+                    <td>{{ log.detalles or 'N/A' }}</td>
+                    <td><small>{{ log.ip_address or 'N/A' }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{{ url_for('dashboard') }}" class="btn">
+    <i class="fas fa-arrow-left"></i> Volver al Panel
+</a>
+{% endblock %}

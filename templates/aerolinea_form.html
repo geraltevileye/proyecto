@@ -1,0 +1,79 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title">
+            {% if accion == 'Agregar' %}➕{% else %}✏️{% endif %} 
+            {{ accion }} Aerolínea
+        </h2>
+    </div>
+    
+    <form method="POST">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label><strong>Código IATA:</strong></label>
+                <input type="text" name="codigo" class="form-control" 
+                       value="{{ aerolinea.codigo if aerolinea else '' }}" 
+                       required maxlength="2" style="text-transform: uppercase; font-size: 1.2rem; font-weight: bold; text-align: center;">
+                <small style="color: #666;">2 letras, ej: AA, UA, DL</small>
+            </div>
+            
+            <div>
+                <label><strong>Nombre Completo:</strong></label>
+                <input type="text" name="nombre" class="form-control" 
+                       value="{{ aerolinea.nombre if aerolinea else '' }}" required>
+                <small style="color: #666;">Nombre oficial de la aerolínea</small>
+            </div>
+        </div>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+            <div>
+                <label><strong>País de Origen:</strong></label>
+                <input type="text" name="pais" class="form-control" 
+                       value="{{ aerolinea.pais if aerolinea else '' }}" 
+                       placeholder="Ej: Estados Unidos, México, España">
+            </div>
+            
+            <div>
+                <label><strong>Fecha de Fundación:</strong></label>
+                <input type="date" name="fecha_fundacion" class="form-control" 
+                       value="{{ aerolinea.fecha_fundacion.strftime('%Y-%m-%d') if aerolinea and aerolinea.fecha_fundacion else '' }}">
+                <small style="color: #666;">Cuando se fundó la aerolínea</small>
+            </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+            <label><strong>Sitio Web Oficial:</strong></label>
+            <input type="url" name="sitio_web" class="form-control" 
+                   value="{{ aerolinea.sitio_web if aerolinea else '' }}" 
+                   placeholder="https://www.ejemplo.com">
+            <small style="color: #666;">URL del sitio web oficial</small>
+        </div>
+        
+        {% if aerolinea and aerolinea.vuelos %}
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; border-left: 4px solid #3498db;">
+            <h4 style="margin-top: 0;">⚠️ Información Importante</h4>
+            <p>Esta aerolínea tiene <strong>{{ aerolinea.vuelos|length }} vuelos</strong> asociados.</p>
+            <p>Si cambias el código IATA, afectará a todos los vuelos relacionados.</p>
+        </div>
+        {% endif %}
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+            <button type="submit" class="btn btn-success" style="padding: 10px 20px;">
+                💾 Guardar Aerolínea
+            </button>
+            <a href="{{ url_for('listar_aerolineas') }}" class="btn" style="padding: 10px 20px;">
+                ❌ Cancelar
+            </a>
+        </div>
+    </form>
+</div>
+
+{% if aerolinea %}
+<div style="margin-top: 1rem;">
+    <a href="{{ url_for('detalle_aerolinea', id=aerolinea.id) }}" class="btn">
+        🔙 Volver a Detalles
+    </a>
+</div>
+{% endif %}
+{% endblock %}

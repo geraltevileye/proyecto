@@ -1,0 +1,32 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h2>Agregar Nuevo Vuelo</h2>
+<form method="POST">
+    <div style="margin-bottom: 15px;">
+        <label>Número de Vuelo:</label><br>
+        <input type="text" name="numero_vuelo" required style="padding: 8px; width: 300px;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label>Aerolínea:</label><br>
+        <select name="aerolinea_id" style="padding: 8px; width: 300px;">
+            {% for aerolinea in aerolineas %}
+                <option value="{{ aerolinea.id }}">{{ aerolinea.codigo }} - {{ aerolinea.nombre }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label>Origen:</label><br>
+        <input type="text" name="origen" required style="padding: 8px; width: 300px;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label>Destino:</label><br>
+        <input type="text" name="destino" required style="padding: 8px; width: 300px;">
+    </div>
+    <div style="margin-bottom: 15px;">
+        <label>Fecha y Hora:</label><br>
+        <input type="datetime-local" name="fecha_hora" required style="padding: 8px; width: 300px;">
+    </div>
+    <button type="submit" class="btn btn-primary">Guardar Vuelo</button>
+    <a href="{{ url_for('listar_vuelos') }}" class="btn">Cancelar</a>
+</form>
+{% endblock %}

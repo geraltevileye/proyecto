@@ -1,0 +1,61 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h2>Vuelos</h2>
+    
+    {% if current_user.rol in ['admin', 'responsable'] %}
+    <a href="{{ url_for('agregar_vuelo') }}" class="btn btn-success" style="margin-bottom: 1rem;">
+        + Nuevo Vuelo
+    </a>
+    {% endif %}
+    
+    <table>
+        <thead>
+            <tr>
+                <th>N° Vuelo</th>
+                <th>Origen</th>
+                <th>Destino</th>
+                <th>Salida</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for vuelo in vuelos %}
+            <tr>
+                <td><strong>{{ vuelo.numero_vuelo }}</strong></td>
+                <td>{{ vuelo.origen }}</td>
+                <td>{{ vuelo.destino }}</td>
+                <td>{{ vuelo.fecha_hora_salida.strftime('%d/%m %H:%M') }}</td>
+                <td>
+                    {% if vuelo.estado == 'Programado' %}
+                        <span class="badge badge-info">Programado</span>
+                    {% elif vuelo.estado == 'En Vuelo' %}
+                        <span class="badge badge-warning">En Vuelo</span>
+                    {% else %}
+                        <span class="badge">{{ vuelo.estado }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{{ url_for('editar_vuelo', id=vuelo.id) }}" class="btn btn-warning btn-sm">
+                        Editar
+                    </a>
+                    {% if current_user.rol == 'admin' %}
+                    <a href="{{ url_for('eliminar_vuelo', id=vuelo.id) }}" 
+                       class="btn btn-danger btn-sm"
+                       onclick="return confirm('¿Eliminar vuelo {{ vuelo.numero_vuelo }}?')">
+                        Eliminar
+                    </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div style="display: flex; gap: 1rem; margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn">← Panel</a>
+    <a href="{{ url_for('disponibilidad_vuelos') }}" class="btn btn-info">Ver Disponibilidad</a>
+</div>
+{% endblock %}

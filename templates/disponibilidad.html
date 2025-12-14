@@ -1,0 +1,79 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-search"></i> Disponibilidad de Vuelos</h2>
+        <div>
+            <span style="color: #666;">Vuelos con asientos disponibles</span>
+        </div>
+    </div>
+    
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>N° Vuelo</th>
+                    <th>Aerolínea</th>
+                    <th>Origen → Destino</th>
+                    <th>Salida</th>
+                    <th>Llegada</th>
+                    <th>Asientos Disponibles</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for vuelo in vuelos %}
+                <tr>
+                    <td><strong>{{ vuelo.numero_vuelo }}</strong></td>
+                    <td>{{ vuelo.aerolinea_info.codigo if vuelo.aerolinea_info else 'N/A' }}</td>
+                    <td>{{ vuelo.origen }} → {{ vuelo.destino }}</td>
+                    <td>{{ vuelo.fecha_hora_salida.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>{{ vuelo.fecha_hora_llegada.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        {% if vuelo.asientos_disponibles > 10 %}
+                            <span class="badge badge-success">{{ vuelo.asientos_disponibles }}</span>
+                        {% elif vuelo.asientos_disponibles > 0 %}
+                            <span class="badge badge-warning">{{ vuelo.asientos_disponibles }} (Últimos)</span>
+                        {% else %}
+                            <span class="badge badge-danger">Agotado</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if vuelo.estado == 'Programado' %}
+                            <span class="badge badge-info">Programado</span>
+                        {% else %}
+                            <span class="badge">{{ vuelo.estado }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if current_user.rol in ['admin', 'responsable'] and vuelo.asientos_disponibles > 0 %}
+                        <a href="{{ url_for('agregar_reserva') }}?vuelo_id={{ vuelo.id }}" 
+                           class="btn btn-success btn-sm">
+                            <i class="fas fa-ticket-alt"></i> Reservar
+                        </a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="8" style="text-align: center; padding: 2rem;">
+                        <i class="fas fa-plane-slash fa-2x" style="color: #ccc; margin-bottom: 1rem;"></i>
+                        <p>No hay vuelos con disponibilidad en este momento</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div style="display: flex; gap: 10px; margin-top: 1rem;">
+    <a href="{{ url_for('dashboard') }}" class="btn">
+        <i class="fas fa-arrow-left"></i> Volver al Panel
+    </a>
+    <a href="{{ url_for('listar_vuelos') }}" class="btn">
+        <i class="fas fa-plane"></i> Ver Todos los Vuelos
+    </a>
+</div>
+{% endblock %}
